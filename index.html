@@ -524,6 +524,7 @@
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 3v4h-4"/></svg>
                 Play Again
               </button>
+              <button class="btn-ghost" id="btn-share" type="button">Share Score</button>
               <button class="btn-ghost" id="btn-menu-over" type="button">Main Menu</button>
             </div>
           </div>
@@ -633,6 +634,7 @@
         var timeLeft = 60, gameTime = 60, level = 1;
         var combo = 0, maxCombo = 0, lastCollectAt = -10, elapsed = 0;
         var bestScore = 0, gamesPlayed = 0;
+        try { bestScore = parseInt(localStorage.getItem("coinRushBestScore"), 10) || 0; } catch (e) {}
         var shake = 0, flash = 0, lastWholeSec = -1;
         var soundOn = true, musicOn = true, audioCtx = null, musicStep = 0;
         var magnetTime = 0, shieldTime = 0;
@@ -944,10 +946,10 @@
           state = "over";
           gamesPlayed++;
           var isBest = score > bestScore;
-          if (isBest) bestScore = score;
+          if (isBest) { bestScore = score; try { localStorage.setItem("coinRushBestScore", String(bestScore)); } catch (e) {} }
           overTitle.textContent = timeUp ? "Time's Up!" : "Out of Lives!";
           overScore.textContent = score;
-          newBestEl.hidden = !(isBest && gamesPlayed > 1);
+          newBestEl.hidden = !(isBest && score > 0);
           var praise;
           if (score >= 450) praise = "Champion player!";
           else if (score >= 280) praise = "Brilliant run!";
@@ -1007,7 +1009,7 @@
           overlayOver.hidden = true;
           overlayPause.hidden = true;
           countdownEl.hidden = true;
-          bestLine.textContent = gamesPlayed > 0
+          bestLine.textContent = bestScore > 0
             ? "Best score: " + bestScore + " — can you beat it?"
             : "Set your first best score!";
           overlayStart.hidden = false;
@@ -1015,6 +1017,7 @@
           btnStart.focus({ preventScroll: true });
         }
 
+        if (bestScore > 0) bestLine.textContent = "Best score: " + bestScore + " — can you beat it?";
         diffBtns.forEach(function (btn) {
           btn.addEventListener("click", function () {
             diffKey = btn.getAttribute("data-diff");
@@ -1031,6 +1034,11 @@
         btnRestart.addEventListener("click", startGame);
         $("btn-restart-pause").addEventListener("click", startGame);
         $("btn-menu-over").addEventListener("click", goToMenu);
+        $("btn-share").addEventListener("click", function () {
+          var text = "I scored " + score + " in Coin Rush! Can you beat me? Play here: https://omanshi-flexx.github.io/coin-rush/";
+          if (navigator.share) { navigator.share({ title: "Coin Rush", text: text }).catch(function () {}); }
+          else { window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank"); }
+        });
         $("btn-menu-pause").addEventListener("click", goToMenu);
         btnPause.addEventListener("click", function () {
           if (state === "playing") pauseGame();
