@@ -393,6 +393,34 @@
         position: absolute; width: 1px; height: 1px; overflow: hidden;
         clip: rect(0 0 0 0); white-space: nowrap;
       }
+
+      .profile-bar { display:flex; align-items:center; gap:10px; margin-bottom:10px; }
+      .profile-chip { display:flex; align-items:center; gap:10px; background:rgba(255,255,255,.06); border:1px solid var(--line); border-radius:999px; padding:5px 14px 5px 5px; color:#fff; cursor:pointer; font:inherit; text-align:left; }
+      .profile-chip:active { transform:scale(.97); }
+      .avatar { width:42px; height:42px; border-radius:50%; display:grid; place-items:center; font-size:23px; background:linear-gradient(135deg,#ffd23f,#ff8a3d); border:2px solid rgba(255,255,255,.65); flex:none; }
+      .profile-meta { line-height:1.15; min-width:0; }
+      .profile-name { font-weight:900; font-size:15px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:140px; }
+      .profile-sub { font-size:11.5px; font-weight:800; color:var(--muted); }
+      .profile-best { margin-left:auto; background:rgba(255,210,63,.14); border:1px solid rgba(255,210,63,.45); color:#ffd23f; font-weight:900; font-size:13px; border-radius:999px; padding:7px 12px; white-space:nowrap; }
+      .profile-modal { position:fixed; inset:0; z-index:50; display:grid; place-items:center; background:rgba(5,8,20,.72); padding:16px; }
+      .profile-modal[hidden] { display:none; }
+      .profile-card { width:min(360px,100%); background:#141b38; border:1px solid var(--line); border-radius:24px; padding:20px; text-align:center; box-shadow:0 24px 60px rgba(0,0,0,.5); max-height:92vh; overflow:auto; }
+      .profile-card h2 { margin:8px 0 2px; font-size:24px; }
+      .profile-card .title-line { color:#ffd23f; font-weight:900; font-size:13px; letter-spacing:.06em; text-transform:uppercase; }
+      .avatar.big { width:76px; height:76px; font-size:42px; margin:0 auto; }
+      .avatar-row { display:flex; justify-content:center; gap:8px; margin:14px 0 4px; flex-wrap:wrap; }
+      .avatar-opt { width:46px; height:46px; border-radius:50%; font-size:24px; background:rgba(255,255,255,.07); border:2px solid transparent; cursor:pointer; }
+      .avatar-opt[aria-checked="true"] { border-color:#ffd23f; background:rgba(255,210,63,.18); }
+      .profile-card label { display:block; text-align:left; font-size:12px; font-weight:900; letter-spacing:.05em; text-transform:uppercase; color:var(--muted); margin:14px 0 6px; }
+      .profile-card input { width:100%; box-sizing:border-box; padding:12px 14px; border-radius:14px; border:1px solid var(--line); background:rgba(255,255,255,.07); color:#fff; font:inherit; font-weight:800; font-size:16px; }
+      .xp-wrap { text-align:left; margin-top:16px; }
+      .xp-label { display:flex; justify-content:space-between; font-size:12px; font-weight:900; color:var(--muted); margin-bottom:6px; }
+      .xp-track { height:10px; border-radius:999px; background:rgba(255,255,255,.1); overflow:hidden; }
+      .xp-fill2 { height:100%; border-radius:999px; background:linear-gradient(90deg,#2ee6a8,#38e1ff); width:0%; transition:width .4s; }
+      .profile-stats { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:16px 0; }
+      .profile-stats .cell { background:rgba(255,255,255,.05); border:1px solid var(--line); border-radius:14px; padding:10px 4px; }
+      .profile-stats .num { font-size:20px; font-weight:900; }
+      .profile-stats .cap { font-size:10.5px; font-weight:800; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; }
       @media (max-width: 520px) {
         .stat { padding: 8px 8px 7px; }
         .stat .label { font-size: 10px; letter-spacing: 0.05em; gap: 4px; }
@@ -418,6 +446,16 @@
   </head>
   <body>
     <main class="wrap">
+      <div class="profile-bar">
+        <button class="profile-chip" id="btn-profile" type="button" aria-label="Open your profile">
+          <span class="avatar" id="profile-avatar">🦸</span>
+          <span class="profile-meta">
+            <span class="profile-name" id="profile-name">Player</span><br>
+            <span class="profile-sub" id="profile-sub">Level 1 · Rookie</span>
+          </span>
+        </button>
+        <span class="profile-best" id="profile-best">★ Best 0</span>
+      </div>
       <section class="hud" aria-label="Game score">
         <div class="stat score">
           <div class="label">
@@ -591,6 +629,29 @@
         </div>
       </section>
 
+      <div class="profile-modal" id="profile-modal" hidden>
+        <div class="profile-card" role="dialog" aria-label="Your profile">
+          <div class="avatar big" id="pf-avatar">🦸</div>
+          <h2 id="pf-heading">Player</h2>
+          <div class="title-line" id="pf-title">Rookie</div>
+          <div class="avatar-row" id="pf-avatars" role="radiogroup" aria-label="Choose your avatar"></div>
+          <label for="pf-name">Player name</label>
+          <input id="pf-name" type="text" maxlength="16" placeholder="Your name" autocomplete="off">
+          <div class="xp-wrap">
+            <div class="xp-label"><span id="pf-level">Level 1</span><span id="pf-xp-text">0 / 100 coins</span></div>
+            <div class="xp-track"><div class="xp-fill2" id="pf-xp-fill"></div></div>
+          </div>
+          <div class="profile-stats">
+            <div class="cell"><div class="num" id="pf-best">0</div><div class="cap">Best Score</div></div>
+            <div class="cell"><div class="num" id="pf-games">0</div><div class="cap">Games</div></div>
+            <div class="cell"><div class="num" id="pf-coins">0</div><div class="cap">Total Coins</div></div>
+          </div>
+          <div class="btn-row">
+            <button class="btn-play" id="pf-save" type="button">Save Profile</button>
+            <button class="btn-ghost" id="pf-close" type="button">Close</button>
+          </div>
+        </div>
+      </div>
       <p class="sr-only" id="live" aria-live="polite"></p>
     </main>
     <script>
@@ -945,6 +1006,7 @@
         function endGame(timeUp) {
           state = "over";
           gamesPlayed++;
+          profile.games++; profile.totalCoins += coinsGot; saveProfile(); refreshProfile();
           var isBest = score > bestScore;
           if (isBest) { bestScore = score; try { localStorage.setItem("coinRushBestScore", String(bestScore)); } catch (e) {} }
           overTitle.textContent = timeUp ? "Time's Up!" : "Out of Lives!";
@@ -1018,6 +1080,62 @@
         }
 
         if (bestScore > 0) bestLine.textContent = "Best score: " + bestScore + " — can you beat it?";
+
+        // ----- Player profile (saved on this phone) -----
+        var profile = { name: "Player", avatar: "🦸", games: 0, totalCoins: 0 };
+        try {
+          var savedProfile = JSON.parse(localStorage.getItem("coinRushProfile") || "null");
+          if (savedProfile) profile = Object.assign(profile, savedProfile);
+        } catch (e) {}
+        function saveProfile() {
+          try { localStorage.setItem("coinRushProfile", JSON.stringify(profile)); } catch (e) {}
+        }
+        function playerLevel() { return 1 + Math.floor(profile.totalCoins / 100); }
+        function playerTitle() {
+          if (bestScore >= 450) return "Legend";
+          if (bestScore >= 280) return "Champion";
+          if (bestScore >= 140) return "Pro";
+          return "Rookie";
+        }
+        function refreshProfile() {
+          $("profile-avatar").textContent = profile.avatar;
+          $("profile-name").textContent = profile.name;
+          $("profile-sub").textContent = "Level " + playerLevel() + " · " + playerTitle();
+          $("profile-best").textContent = "★ Best " + bestScore;
+          $("pf-avatar").textContent = profile.avatar;
+          $("pf-heading").textContent = profile.name;
+          $("pf-title").textContent = playerTitle();
+          $("pf-name").value = profile.name === "Player" ? "" : profile.name;
+          $("pf-level").textContent = "Level " + playerLevel();
+          $("pf-xp-text").textContent = (profile.totalCoins % 100) + " / 100 coins";
+          $("pf-xp-fill").style.width = (profile.totalCoins % 100) + "%";
+          $("pf-best").textContent = bestScore;
+          $("pf-games").textContent = profile.games;
+          $("pf-coins").textContent = profile.totalCoins;
+          Array.prototype.forEach.call($("pf-avatars").children, function (b) {
+            b.setAttribute("aria-checked", b.textContent === profile.avatar ? "true" : "false");
+          });
+        }
+        ["🦸", "😎", "🥷", "🤖", "🐯", "⭐"].forEach(function (emo) {
+          var b = document.createElement("button");
+          b.type = "button"; b.className = "avatar-opt"; b.textContent = emo;
+          b.setAttribute("role", "radio"); b.setAttribute("aria-label", "Avatar " + emo);
+          b.addEventListener("click", function () { profile.avatar = emo; refreshProfile(); });
+          $("pf-avatars").appendChild(b);
+        });
+        $("btn-profile").addEventListener("click", function () {
+          refreshProfile(); $("profile-modal").hidden = false;
+        });
+        $("pf-close").addEventListener("click", function () { $("profile-modal").hidden = true; });
+        $("profile-modal").addEventListener("click", function (e) {
+          if (e.target === this) this.hidden = true;
+        });
+        $("pf-save").addEventListener("click", function () {
+          var n = $("pf-name").value.trim();
+          profile.name = n ? n.slice(0, 16) : "Player";
+          saveProfile(); refreshProfile(); $("profile-modal").hidden = true;
+        });
+        refreshProfile();
         diffBtns.forEach(function (btn) {
           btn.addEventListener("click", function () {
             diffKey = btn.getAttribute("data-diff");
@@ -1035,7 +1153,7 @@
         $("btn-restart-pause").addEventListener("click", startGame);
         $("btn-menu-over").addEventListener("click", goToMenu);
         $("btn-share").addEventListener("click", function () {
-          var text = "I scored " + score + " in Coin Rush! Can you beat me? Play here: https://omanshi-flexx.github.io/coin-rush/";
+          var text = profile.name + " scored " + score + " in Coin Rush! Can you beat me? Play here: https://omanshi-flexx.github.io/coin-rush/";
           if (navigator.share) { navigator.share({ title: "Coin Rush", text: text }).catch(function () {}); }
           else { window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank"); }
         });
