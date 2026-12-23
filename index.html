@@ -261,6 +261,9 @@
         -webkit-background-clip: text; background-clip: text; color: transparent;
         filter: drop-shadow(0 4px 0 rgba(120, 70, 0, 0.55));
       }
+      .game-logo { width:88px; height:88px; border-radius:24px; flex:none; box-shadow:0 16px 40px rgba(255,184,0,.45), 0 0 0 3px rgba(255,223,107,.7); animation:bob 1.8s ease-in-out infinite; }
+      .overlay h1.game-title { font-size:clamp(44px,13vw,64px); margin:12px 0 4px; letter-spacing:.01em; }
+      .game-tagline { font-family:"Bungee",sans-serif; font-size:12.5px; letter-spacing:.14em; text-transform:uppercase; color:#8be9ff; text-shadow:0 2px 12px rgba(56,225,255,.6); margin-bottom:10px; }
       .overlay h1.plain { background: none; color: #fff; -webkit-background-clip: initial; filter: none; }
       .overlay p { margin: 0 0 14px; font-size: 15.5px; font-weight: 700; color: #d7e4ff; max-width: 36ch; line-height: 1.45; }
       .best-line {
@@ -529,8 +532,9 @@
           <div class="countdown" id="countdown" hidden><span id="countdown-text">3</span></div>
 
           <div class="overlay" id="overlay-start">
-            <div class="coin-badge" aria-hidden="true">★</div>
-            <h1>Coin Rush!</h1>
+            <img class="game-logo" src="icon-192.png" alt="" aria-hidden="true">
+            <h1 class="game-title">Coin Rush!</h1>
+            <div class="game-tagline">Grab Coins · Dodge Bombs</div>
             <p>Grab as many coins as you can before time runs out. Dodge the bombs, chain combos, and use power-ups to survive!</p>
             <div class="diff-picker" role="radiogroup" aria-label="Choose difficulty">
               <button class="diff-btn" type="button" role="radio" aria-checked="false" data-diff="easy">
